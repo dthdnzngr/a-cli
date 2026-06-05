@@ -66,7 +66,7 @@ Smart date values for --updated/--created:
 
 		client := jira.NewClient(appConfig)
 
-		result, err := client.SearchIssues(jql, searchMaxResults, 0)
+		result, err := client.SearchIssues(jql, searchMaxResults)
 		if err != nil {
 			return fmt.Errorf("search failed: %w", err)
 		}

@@ -208,7 +208,6 @@ type SearchResult struct {
 type SearchPayload struct {
 	JQL        string   `json:"jql"`
 	MaxResults int      `json:"maxResults"`
-	StartAt    int      `json:"startAt"`
 	Fields     []string `json:"fields"`
 }
 

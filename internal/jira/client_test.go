@@ -24,6 +24,7 @@ func testClient(baseURL string) *Client {
 func TestSearchIssues_Endpoint(t *testing.T) {
 	var gotPath, gotMethod string
 	var gotPayload SearchPayload
+	var gotRaw map[string]any
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotPath = r.URL.Path
@@ -31,6 +32,7 @@ func TestSearchIssues_Endpoint(t *testing.T) {
 
 		body, _ := io.ReadAll(r.Body)
 		json.Unmarshal(body, &gotPayload)
+		json.Unmarshal(body, &gotRaw)
 
 		json.NewEncoder(w).Encode(SearchResult{
 			Issues: []Issue{{Key: "TEST-1", Fields: Fields{Summary: "test issue"}}},
@@ -40,7 +42,7 @@ func TestSearchIssues_Endpoint(t *testing.T) {
 	defer srv.Close()
 
 	client := testClient(srv.URL)
-	result, err := client.SearchIssues("project = TEST", 25, 0)
+	result, err := client.SearchIssues("project = TEST", 25)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -56,6 +58,10 @@ func TestSearchIssues_Endpoint(t *testing.T) {
 	}
 	if gotPayload.MaxResults != 25 {
 		t.Errorf("expected maxResults 25, got %d", gotPayload.MaxResults)
+	}
+	// /rest/api/3/search/jql does not accept startAt — it returns 400 for unknown fields
+	if _, ok := gotRaw["startAt"]; ok {
+		t.Errorf("payload must not contain startAt: /rest/api/3/search/jql rejects it with 400")
 	}
 	if len(result.Issues) != 1 || result.Issues[0].Key != "TEST-1" {
 		t.Errorf("unexpected result: %+v", result)
@@ -387,7 +393,7 @@ func TestIntegration_SearchIssues(t *testing.T) {
 		t.Skip("skipping: TEST_JIRA_ISSUE_KEY not set")
 	}
 
-	result, err := client.SearchIssues("key = "+issueKey, 5, 0)
+	result, err := client.SearchIssues("key = "+issueKey, 5)
 	if err != nil {
 		t.Fatalf("SearchIssues failed: %v", err)
 	}
