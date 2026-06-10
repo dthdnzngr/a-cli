@@ -139,8 +139,8 @@ func TestSearchConfluence_Endpoint(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	if gotPath != "/wiki/rest/api/content/search" {
-		t.Errorf("expected path /wiki/rest/api/content/search, got %s", gotPath)
+	if gotPath != "/wiki/rest/api/search" {
+		t.Errorf("expected path /wiki/rest/api/search, got %s", gotPath)
 	}
 	if gotMethod != "GET" {
 		t.Errorf("expected GET, got %s", gotMethod)
