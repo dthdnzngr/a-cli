@@ -509,7 +509,7 @@ func (c *Client) SearchConfluence(cql string, limit int, start int) (*Confluence
 	params.Set("limit", fmt.Sprintf("%d", limit))
 	params.Set("start", fmt.Sprintf("%d", start))
 
-	apiURL := fmt.Sprintf("%s/wiki/rest/api/content/search?%s", c.baseURL, params.Encode())
+	apiURL := fmt.Sprintf("%s/wiki/rest/api/search?%s", c.baseURL, params.Encode())
 
 	req, err := http.NewRequest("GET", apiURL, nil)
 	if err != nil {
